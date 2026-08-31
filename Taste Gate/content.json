@@ -1,0 +1,7 @@
+[
+  { "id": "gate-01", "name": "Mira Chen", "handle": "@mirachen", "text": "A two-minute field note from a studio visit: the best prototypes made their constraints visible before they explained their features.", "image": "../assets/demo-media.jpg" },
+  { "id": "gate-02", "name": "Ravi Patel", "handle": "@ravipatel", "text": "The camera pass from tonight's build is finally stable. Motion is doing most of the explanation, so the caption can stay small.", "image": "../assets/demo-media.jpg" },
+  { "id": "gate-03", "name": "Nora Aoki", "handle": "@noraaoki", "text": "Four reference frames from the walk home, kept as a grid because their contrast matters more than a single hero image.", "image": "../assets/demo-media.jpg" },
+  { "id": "gate-04", "name": "Eli Brooks", "handle": "@elibrooks", "text": "A short note on making review states legible: proposal, approval, and reveal should never look like the same action." },
+  { "id": "gate-05", "name": "Sana Iqbal", "handle": "@sanaiqbal", "text": "Audio diary: the moment a design stops competing for attention and starts giving attention back." }
+]

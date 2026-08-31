@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Taste Gate lets an agent plan from .taste previews while a person controls content reveal.">
+  <title>Taste Gate — preview first, reveal by choice</title>
+  <style>
+    :root { color-scheme: dark; --bg:#10120f; --panel:#1a1e18; --line:#374034; --ink:#f4f3eb; --muted:#a8afa3; --acid:#c7f464; --orange:#ffb86b; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:radial-gradient(circle at 20% 0%,#2c3526,transparent 35rem),var(--bg); font:16px/1.45 Inter,ui-sans-serif,system-ui,sans-serif; }
+    button { font:inherit; }
+    .shell { width:min(1100px,calc(100% - 32px)); margin:auto; }
+    header { padding:54px 0 30px; display:flex; gap:30px; justify-content:space-between; align-items:end; border-bottom:1px solid var(--line); }
+    h1,h2,p { margin:0; } h1 { font-size:clamp(2.3rem,7vw,5.5rem); max-width:11ch; letter-spacing:-.07em; line-height:.9; }
+    h2 { font-size:1rem; letter-spacing:.02em; } .eyebrow,.status { color:var(--acid); font:700 .74rem/1.2 ui-monospace,SFMono-Regular,monospace; text-transform:uppercase; letter-spacing:.09em; }
+    .lede { max-width:32rem; color:var(--muted); margin-top:18px; } .status { text-align:right; max-width:14rem; }
+    main { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:26px; padding:28px 0 60px; }
+    .stack { display:grid; gap:12px; margin-top:14px; }
+    .card,.side { border:1px solid var(--line); background:color-mix(in srgb,var(--panel) 92%,transparent); border-radius:14px; }
+    .card { padding:14px; display:grid; grid-template-columns:72px 1fr auto; gap:14px; align-items:center; text-align:left; color:inherit; cursor:pointer; }
+    .card:hover,.card[aria-pressed="true"] { border-color:var(--acid); } .card[aria-pressed="true"] { box-shadow:inset 3px 0 var(--acid); }
+    .swatch { width:72px; aspect-ratio:1; border-radius:9px; background:linear-gradient(135deg,var(--a),var(--b),var(--c)); }
+    .card strong { display:block; font-size:.96rem; } .meta,.caption { color:var(--muted); font-size:.83rem; } .chip { color:#1a2111; background:var(--acid); padding:4px 8px; border-radius:999px; font:700 .7rem/1 ui-monospace,SFMono-Regular,monospace; }
+    .side { padding:18px; align-self:start; position:sticky; top:18px; } .side > * + * { margin-top:14px; }
+    .tool-list { padding-left:18px; color:var(--muted); margin-bottom:0; font-size:.86rem; } .tool-list code { color:var(--orange); }
+    .proposal { min-height:54px; padding:10px; border-radius:8px; background:#11150f; color:var(--muted); font-size:.85rem; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; } .action { border:1px solid var(--acid); border-radius:8px; padding:9px 12px; background:var(--acid); color:#17200f; cursor:pointer; font-weight:750; } .action.secondary { color:var(--ink); background:transparent; border-color:var(--line); }
+    .message { min-height:24px; color:var(--orange); font-size:.87rem; }
+    .stories { display:grid; gap:12px; margin-top:28px; } .story { border-top:1px solid var(--line); padding-top:16px; display:grid; grid-template-columns:80px 1fr; gap:14px; } .story img { width:80px; aspect-ratio:1; object-fit:cover; border-radius:9px; } .story p { color:#dbe0d5; margin-top:8px; }
+    footer { border-top:1px solid var(--line); padding:18px 0 35px; color:var(--muted); font-size:.85rem; } a { color:var(--acid); }
+    @media (max-width:760px) { header,main { display:block; } header { padding-top:34px; } .status { text-align:left; margin-top:20px; } .side { position:static; margin-top:24px; } .card { grid-template-columns:58px 1fr; } .swatch { width:58px; } .chip { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div><p class="eyebrow">Project .taste × WebMCP</p><h1>Taste Gate</h1><p class="lede">An agent can plan from a live feed's compact previews. You decide what is actually revealed.</p></div>
+      <p id="tool-status" class="status">Normal UI ready</p>
+    </header>
+    <main>
+      <section aria-labelledby="previews-heading">
+        <h2 id="previews-heading">Preview gate</h2><p class="caption">Select cards yourself, or inspect an agent's proposed queue in the panel. No full content is loaded yet.</p>
+        <div id="preview-list" class="stack" aria-live="polite"></div>
+        <div class="actions" style="margin-top:16px"><button id="reveal" class="action" type="button">Reveal my selected stories</button><button id="clear" class="action secondary" type="button">Clear selection</button></div>
+        <p id="message" class="message" aria-live="polite"></p>
+        <div id="stories" class="stories" aria-live="polite"></div>
+      </section>
+      <aside class="side" aria-labelledby="agent-heading">
+        <p class="eyebrow">Shared live state</p><h2 id="agent-heading">Agent boundary</h2>
+        <ul class="tool-list"><li><code>get_gate_state</code></li><li><code>list_previews</code></li><li><code>explain_preview</code></li><li><code>set_proposed_queue</code></li></ul>
+        <p class="caption">Tools see packet-derived geometry, media, heat, and interaction flags—not author, topic, time, or full text.</p>
+        <h2>Proposed queue</h2><div id="proposal" class="proposal">No agent proposal yet. Ask the agent to make one from the available previews.</div>
+        <p class="caption">A proposal never reveals content and never changes your selection. Reveal remains a human-only page action.</p>
+      </aside>
+    </main>
+    <footer>Built from the existing <a href="../PROTOCOL.md">16-byte .taste protocol</a>. This is a coordination demo, not a privacy boundary.</footer>
+  </div>
+  <script type="module">
+    import { PREVIEWS, explainPreview, getGateState, listPreviews, validateQueue } from './gate-core.js';
+
+    const selected = new Set();
+    let proposedQueue = [];
+    const list = document.querySelector('#preview-list');
+    const message = document.querySelector('#message');
+    const stories = document.querySelector('#stories');
+    const proposal = document.querySelector('#proposal');
+    const toolStatus = document.querySelector('#tool-status');
+
+    function paint(preview) {
+      const seed = preview.paletteSeed.match(/../g).map((part) => Number.parseInt(part, 16));
+      return { a: `hsl(${seed[0]}, 58%, 54%)`, b: `hsl(${seed[1]}, 55%, 33%)`, c: `hsl(${seed[2]}, 55%, 20%)` };
+    }
+
+    function renderPreviews() {
+      list.replaceChildren(...PREVIEWS.map((preview) => {
+        const colors = paint(preview);
+        const card = document.createElement('button');
+        card.type = 'button'; card.className = 'card'; card.dataset.cardId = preview.cardId;
+        card.setAttribute('aria-pressed', String(selected.has(preview.cardId)));
+        card.style.setProperty('--a', colors.a); card.style.setProperty('--b', colors.b); card.style.setProperty('--c', colors.c);
+        const swatch = document.createElement('span'); swatch.className = 'swatch'; swatch.setAttribute('aria-hidden', 'true');
+        const copy = document.createElement('span');
+        const title = document.createElement('strong'); title.textContent = preview.cardId;
+        const meta = document.createElement('span'); meta.className = 'meta'; meta.textContent = `${preview.media.count} ${preview.media.type} · ${preview.textShape} text · ${preview.heat}`;
+        copy.append(title, meta);
+        const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = selected.has(preview.cardId) ? 'selected' : 'preview';
+        card.append(swatch, copy, chip);
+        card.addEventListener('click', () => { selected.has(preview.cardId) ? selected.delete(preview.cardId) : selected.add(preview.cardId); renderPreviews(); });
+        return card;
+      }));
+    }
+
+    function renderProposal(rationale = '') {
+      proposal.textContent = proposedQueue.length ? `${proposedQueue.join(' → ')}${rationale ? ` — ${rationale}` : ''}` : 'No agent proposal yet. Ask the agent to make one from the available previews.';
+    }
+
+    async function revealSelected() {
+      if (!selected.size) { message.textContent = 'Select at least one preview yourself before revealing content.'; return; }
+      message.textContent = 'Loading only the stories you selected…';
+      try {
+        const response = await fetch('./content.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Content request failed: ${response.status}`);
+        const content = await response.json();
+        const chosen = content.filter((item) => selected.has(item.id));
+        stories.replaceChildren(...chosen.map((item) => {
+          const article = document.createElement('article'); article.className = 'story';
+          if (item.image) { const image = document.createElement('img'); image.src = item.image; image.alt = ''; article.append(image); }
+          const copy = document.createElement('div'); const heading = document.createElement('h2'); heading.textContent = `${item.name} · ${item.handle}`; const text = document.createElement('p'); text.textContent = item.text; copy.append(heading, text); article.append(copy); return article;
+        }));
+        message.textContent = `${chosen.length} selected stor${chosen.length === 1 ? 'y' : 'ies'} revealed.`;
+      } catch (error) { message.textContent = 'Full content could not be loaded.'; console.error(error); }
+    }
+
+    async function registerTools() {
+      if (typeof document.modelContext?.registerTool !== 'function') return;
+      const register = document.modelContext.registerTool.bind(document.modelContext);
+      const noInput = { type: 'object', properties: {}, additionalProperties: false };
+      await register({ name: 'get_gate_state', description: 'Read the current Taste Gate state. This never reveals full content.', inputSchema: noInput, annotations: { readOnlyHint: true }, execute: async () => getGateState(proposedQueue) });
+      await register({ name: 'list_previews', description: 'List packet-derived previews available to the agent. Full text, author, topic, and timestamp are excluded.', inputSchema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: PREVIEWS.length } }, additionalProperties: false }, annotations: { readOnlyHint: true }, execute: async ({ limit } = {}) => listPreviews(limit ?? PREVIEWS.length) });
+      await register({ name: 'explain_preview', description: 'Explain an available preview using only its packet-derived fields.', inputSchema: { type: 'object', properties: { cardId: { type: 'string' } }, required: ['cardId'], additionalProperties: false }, annotations: { readOnlyHint: true }, execute: async ({ cardId }) => explainPreview(cardId) });
+      await register({ name: 'set_proposed_queue', description: 'Write a proposed preview queue for human review. This does not reveal content or change the human selection.', inputSchema: { type: 'object', properties: { cardIds: { type: 'array', minItems: 1, maxItems: PREVIEWS.length, items: { type: 'string' } }, rationale: { type: 'string', maxLength: 240 } }, required: ['cardIds'], additionalProperties: false }, execute: async ({ cardIds, rationale = '' }) => { proposedQueue = validateQueue(cardIds); renderProposal(rationale); return { proposedQueue, humanReviewRequired: true, revealed: false }; } });
+      toolStatus.textContent = 'WebMCP tools ready';
+    }
+
+    document.querySelector('#reveal').addEventListener('click', revealSelected);
+    document.querySelector('#clear').addEventListener('click', () => { selected.clear(); stories.replaceChildren(); message.textContent = 'Selection cleared. No content was loaded.'; renderPreviews(); });
+    renderPreviews(); renderProposal(); registerTools().catch((error) => { toolStatus.textContent = 'Normal UI ready'; console.error('WebMCP registration failed', error); });
+  </script>
+</body>
+</html>
