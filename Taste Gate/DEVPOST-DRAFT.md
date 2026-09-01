@@ -7,6 +7,15 @@ what to reveal.
 
 ## Project story
 
+## Judge's 45-second path
+
+1. Open the live URL in ChatGPT's in-app browser.
+2. Ask for a preview-only two-card queue.
+3. Inspect the four discovered Site tools and the visible proposed queue.
+4. Select cards yourself and press **Reveal my selected stories**.
+
+The agent can propose and explain; only the person can choose a reveal.
+
 ## Inspiration
 
 Project `.taste` already proves that a social card can begin as a compact,
@@ -73,7 +82,13 @@ users find proposed queues more understandable than automatic ranking.
 
 ## Form values
 
-- Technologies: `JavaScript`, `TypeScript`, `WebMCP`, `ChatGPT`, `GitHub Pages`
-- Source repository: `https://github.com/Akari-H-111/taste-packet`
-- Demo URL: add after deployment
-- Video URL: add after recording the public under-three-minute demo
+- Technologies: `JavaScript`, `TypeScript`, `WebMCP`, `ChatGPT`, `GitHub`
+- Source repository: `https://github.com/akari-h-111/taste-packet`
+- Demo URL: `https://akari-h-111.github.io/taste-packet/Taste%20Gate/`
+- Video URL: `https://youtu.be/FMRo-s75B2I`
+
+## Project media
+
+- `media/taste-gate-devpost-thumbnail.png` — Devpost thumbnail: Agents propose. People choose.
+- `media/taste-gate-human-reveal.png` — Gallery caption: The agent proposes an order; the person independently selects and reveals stories.
+- `media/taste-gate-preview-boundary.png` — Gallery caption: Four narrow WebMCP tools expose previews and proposals — never full post content.
