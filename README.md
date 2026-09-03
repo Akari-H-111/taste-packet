@@ -7,6 +7,19 @@
 
 > *"The shape arrives first. The story follows."*
 
+## Taste Gate — WebMCP Challenge entry
+
+Taste Gate turns Project `.taste` packet-derived previews into an inspectable
+shared-page workflow: an agent may explain and propose a queue, but only the
+person selects cards and reveals full content.
+
+**Judge path:** [live WebMCP demo](https://akari-h-111.github.io/taste-packet/Taste%20Gate/) ·
+[2:21 public demo video](https://www.youtube.com/watch?v=qomIBB4FiMo) ·
+[Devpost submission](https://devpost.com/software/taste-gate) ·
+[Taste Gate guide](<Taste Gate/README.md>)
+
+**Verify:** `npm test && node --test 'Taste Gate/gate-core.test.js'`
+
 Project .taste is a zero-runtime-dependency TypeScript SDK that sends a fixed
 16-byte semantic preview before the full content of a social post arrives. A
 client can reserve layout, paint a visual palette, and show interaction state
