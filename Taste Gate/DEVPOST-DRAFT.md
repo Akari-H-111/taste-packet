@@ -50,6 +50,8 @@ The normal UI remains fully usable without WebMCP. Full sample content is
 fetched only when the user uses the ordinary Reveal action. The app labels this
 honestly as a coordination contract for the demo, not server-enforced privacy.
 
+The demo video voiceover is generated with macOS text-to-speech (Samantha).
+
 ## Challenges I ran into
 
 The hard part was defining a useful agent boundary without inventing meaning
@@ -85,7 +87,8 @@ users find proposed queues more understandable than automatic ranking.
 - Technologies: `JavaScript`, `TypeScript`, `WebMCP`, `ChatGPT`, `GitHub`
 - Source repository: `https://github.com/akari-h-111/taste-packet`
 - Demo URL: `https://akari-h-111.github.io/taste-packet/Taste%20Gate/`
-- Video URL: `https://youtu.be/FMRo-s75B2I`
+- Video URL: `https://youtu.be/qomIBB4FiMo`
+- Voiceover: macOS text-to-speech (Samantha)
 
 ## Project media
 
