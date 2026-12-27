@@ -27,10 +27,10 @@
         </div>
       </div>
     </header>
-    <main class="wrap" id="inbox">
+    <main class="wrap" id="inbox" tabindex="-1">
       <div class="mast">
         <div>
-          <h1>Preview inbox</h1>
+          <h1 tabindex="-1">Preview inbox</h1>
           <p>Choose what to open. Each preview starts with just 16 bytes.</p>
         </div>
         <button id="suggest" class="soft" data-icon="stars">Suggest two</button>
@@ -62,7 +62,7 @@
             <button class="primary" id="reveal" disabled>Open selected</button>
             <div id="message" role="status"></div>
           </section>
-          <section class="panel inspect" id="inspector">
+          <section class="panel inspect" id="inspector" aria-label="Packet inspector">
             <div class="line">
               <h2>Packet inspector</h2>
               <span id="packet-id"></span>
@@ -74,6 +74,7 @@
               <div id="bytes" role="group" aria-label="Hexadecimal bytes"></div>
               <p id="byte-help" role="status"></p>
             </details>
+            <button class="link" id="return-preview">Back to preview</button>
           </section>
         </aside>
       </div>
@@ -81,7 +82,7 @@
         <span></span><button class="primary" id="reveal-mobile">Open selected</button>
       </div>
     </main>
-    <main id="opened" class="wrap" hidden>
+    <main id="opened" class="wrap" tabindex="-1" hidden>
       <div class="mast">
         <div>
           <h1 tabindex="-1">Opened stories</h1>
@@ -96,8 +97,8 @@
       <form method="dialog"><button class="link">Close</button></form>
       <h2 id="guide-title">How it works</h2>
       <p>
-        These five public examples begin as 16-byte packets. The abstract artwork represents packet values.
-        It does not show the original media.
+        These five public examples begin as 16-byte packets. The abstract artwork represents packet values. It
+        does not show the original media.
       </p>
       <h3>Compare the signals</h3>
       <p>

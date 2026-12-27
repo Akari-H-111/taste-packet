@@ -10,6 +10,9 @@ import { createReview } from './review.js'
 
 const $ = (id) => document.getElementById(id)
 const api = document.documentElement.dataset.delivery === 'api'
+if (location.hostname.endsWith('.github.io'))
+  document.querySelector('footer a').href =
+    'https://github.com/Akari-H-111/taste-packet/blob/main/PROTOCOL.md'
 async function load(ids, signal) {
   const response = await fetch('/api/reveals', {
     method: 'POST',
@@ -68,8 +71,7 @@ function art(p) {
     if (k === 1)
       return `<ellipse cx="170" cy="90" rx="${60 + i * 4}" ry="${25 + i * 2.2}" transform="rotate(${i * 3.7 - 86} 170 90)"/>`
     if (k === 2) return `<path d="M${x} 200q120 -140 0 -240 M-50 ${x}q240 120 450 -36"/>`
-    if (k === 4)
-      return `<path d="M-10 ${i * 5 + 50}Q70 ${80 + i * 6} 134 ${48 + i * 3}T330 ${50 + i * 6}"/>`
+    if (k === 4) return `<path d="M-10 ${i * 5 + 50}Q70 ${80 + i * 6} 134 ${48 + i * 3}T330 ${50 + i * 6}"/>`
     return `<path d="M${x} 210C${x + 50} ${30 + i * 4} ${190 - i * 7} ${125 - i * 5} ${300 - i * 6} -30"/>`
   }).join('')
   return `<svg viewBox="0 0 320 174" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
@@ -142,7 +144,15 @@ function inspect(id, scroll = false) {
     )
     .join('')
   explain(byte)
-  if (scroll && innerWidth <= 850) $('inspector').scrollIntoView({ block: 'start' })
+  if (scroll && innerWidth <= 850) {
+    $('inspector').scrollIntoView({ block: 'start' })
+    document.querySelector('#raw summary').focus()
+  }
+}
+$('return-preview').onclick = () => {
+  const target = document.querySelector('[data-card="' + current + '"]') || $('sort')
+  target.scrollIntoView({ block: 'center' })
+  target.focus({ preventScroll: true })
 }
 function explain(i) {
   byte = i
@@ -159,7 +169,7 @@ function explain(i) {
     'Texture intensity',
     'Light level',
     p.layout,
-    p.media.count + ' attachments',
+    p.media.count + (p.media.count === 1 ? ' attachment' : ' attachments'),
     p.media.type,
     p.textShape + ' text',
     p.heat,
@@ -214,15 +224,11 @@ function update() {
   $('selected').innerHTML = count
     ? selected
         .map(
-          (
-            id,
-          ) => `<div class="queueitem">${art(byId.get(id))}<span>#${n(id)} · ${title(byId.get(id))}</span>
+          (id) => `<div class="queueitem">${art(byId.get(id))}<span>#${n(id)} · ${title(byId.get(id))}</span>
     <button class="remove" data-remove="${id}" aria-label="Remove preview ${n(id)}">${icon('close')}</button></div>`,
         )
         .join('')
-    : '<div class="empty">' +
-      icon('queue', 31) +
-      '<span>Select a preview with + to add it here.</span></div>'
+    : '<div class="empty">' + icon('queue', 31) + '<span>Select a preview with + to add it here.</span></div>'
   const text = loading
     ? 'Opening…'
     : error
@@ -240,6 +246,7 @@ function update() {
   document.querySelector('.dock span').textContent = error ? 'Try again' : count + ' selected'
   $('message').textContent = error ? 'Could not open your selection. Please try again.' : ''
   $('open-count').textContent = stories.length
+  $('show-stories').disabled = loading
   if (!stories.length) $('stories').replaceChildren()
 }
 function toggle(id) {
@@ -287,7 +294,7 @@ function show(open) {
   if (open) {
     $('delivery').textContent = stories.length
       ? 'Your selection, in the order you chose.'
-      : 'Select previews in your inbox, then open them here.'
+      : 'Go back to the inbox, select previews and choose Open selected.'
     $('stories').replaceChildren()
     for (const story of stories) {
       const article = document.createElement('article')
@@ -308,6 +315,10 @@ function show(open) {
     }
     document.querySelector('#opened h1').focus()
   }
+  if (!open) document.querySelector('#inbox h1').focus({ preventScroll: true })
+  const skip = document.querySelector('.skip')
+  skip.href = open ? '#opened' : '#inbox'
+  skip.textContent = open ? 'Skip to opened stories' : 'Skip to inbox'
   window.scrollTo(0, 0)
 }
 $('show-inbox').onclick = $('back').onclick = () => show(false)
@@ -358,6 +369,17 @@ function renderProposal() {
   row.className = 'line'
   row.append(h, dismiss)
   $('proposal').append(row, p)
+  const missing = ids.filter((id) => !filters[active](byId.get(id)))
+  if (missing.length) {
+    const all = document.createElement('button')
+    all.textContent = 'Show all suggested previews'
+    all.onclick = () => {
+      active = 'All'
+      renderList()
+      document.querySelector('[data-card="' + missing[0] + '"]').focus()
+    }
+    $('proposal').append(all)
+  }
 }
 function propose(ids, why, from) {
   validateQueue(ids)
@@ -438,13 +460,7 @@ registerTools().catch(() => {
 
 document.addEventListener('focusin', (event) => {
   const dock = document.querySelector('.dock')
-  if (
-    innerWidth > 850 ||
-    dock.hidden ||
-    dock.contains(event.target) ||
-    $('inbox').hidden ||
-    $('guide').open
-  )
+  if (innerWidth > 850 || dock.hidden || dock.contains(event.target) || $('inbox').hidden || $('guide').open)
     return
   const bottom = event.target.getBoundingClientRect().bottom
   const limit = dock.getBoundingClientRect().top - 12

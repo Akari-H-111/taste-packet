@@ -35,6 +35,10 @@ For the static fallback test, start `npm start` in a separate terminal and run `
 - Chrome exercised search by filter, sorting, inspector bytes, dismissal, selection order, an interrupted load, a simulated 503, retry and reopening. A 320-pixel test checked keyboard visibility and focus after removing a filtered card. The four WebMCP methods ran through a registration stub.
 - The synthetic 100-post example used 48,542 bytes of JSON and 1,600 bytes of preview packets. Media, later story loads, transport and service costs fall outside that comparison. The SDK package remained at 1.1.1 and accepted a packet after an isolated npm install.
 
+## Keyboard and recovery checks
+
+The [Chrome suite](qa/browser.mjs) filters out one suggestion, restores both and checks that focus lands on the hidden choice without selecting it. In a 568 × 320 viewport, activating a preview moves focus to a visible byte inspector. Returning from opened stories moves focus to the inbox heading. Tab reaches **Suggest two**. While a batch is pending, **Opened** stays disabled so that a failure and its retry action remain visible.
+
 ## Operating limits
 
 The Node app binds to the local loopback address. It preloads a fixed set of assets and fictional stories. An API call accepts at most 4,096 bytes. The browser keeps state in memory and makes no automatic retry. If a request fails, a person can retry the whole selection. Static mode has publicly readable files. A future service for private content needs its own authenticated delivery design. Neither mode proves that a human made a request.

@@ -43,7 +43,8 @@ async function layout(p, name) {
           const list = e.closest('#tools')
           if (!list || getComputedStyle(list).overflowX !== 'auto') out.push(key + ' outside')
         }
-        if (e.matches('button,h1,h2,h3') && e.scrollWidth > e.clientWidth + 2) out.push(key + ' overflow')
+        if (e.matches('button,h1,h2,h3') && e.scrollWidth > e.clientWidth + 2)
+          out.push(key + ' overflow')
       }
       return out
     })
@@ -89,8 +90,20 @@ async function gate(p, requests) {
   assert.match(await text(p, 'dialog'), /local/i)
   await p.keyboard.press('Escape')
   check(await p.evaluate(() => document.activeElement.id === 'help'), 'dialog restores focus')
+  await p.setViewport({ width: 568, height: 320 })
+  await press(p, '[data-inspect="gate-01"]')
+  assert(await p.evaluate(() => {
+    const r = document.activeElement.getBoundingClientRect()
+    return document.activeElement.matches('#raw summary') && r.top >= 0 && r.bottom <= innerHeight
+  }))
+  await press(p, '#return-preview')
+  await p.setViewport(desktop)
   await p.click('#suggest')
   await visible(p, '#proposal')
+  assert.deepEqual(await selected(), [])
+  await press(p, '#filters button:nth-child(2)')
+  await press(p, '#proposal > button')
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.card), 'gate-05')
   assert.deepEqual(await selected(), [])
   await press(p, chosen(3), 'Space')
   check(
@@ -104,7 +117,12 @@ async function gate(p, requests) {
     await m.set_proposed_queue({ cardIds: ['gate-05', 'gate-01'], rationale: 'Two saved cards' })
     return [Object.keys(m).sort(), list, explanation, await m.get_gate_state({})]
   })
-  assert.deepEqual(methods[0], ['explain_preview', 'get_gate_state', 'list_previews', 'set_proposed_queue'])
+  assert.deepEqual(methods[0], [
+    'explain_preview',
+    'get_gate_state',
+    'list_previews',
+    'set_proposed_queue',
+  ])
   assert.equal(methods[1].length, 5)
   assert(methods[2].reasons.length)
   assert.deepEqual(methods[3].proposedQueue, ['gate-05', 'gate-01'])
@@ -169,7 +187,14 @@ async function gate(p, requests) {
   )
   await p.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0))
   check(await p.evaluate(() => document.activeElement.matches('#opened h1')), 'opened focus')
-  await p.click('#back')
+  await press(p, '#back')
+  assert(await p.evaluate(() => document.activeElement.matches('#inbox h1')))
+  await p.keyboard.press('Tab')
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'suggest')
+  await press(p, '[data-inspect="gate-03"]')
+  assert(await p.evaluate(() => document.activeElement.matches('#raw summary')))
+  await press(p, '#return-preview')
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.card), 'gate-03')
   await p.click('#reveal-mobile')
   await visible(p, '#stories .story')
   assert.equal(posted().length, 2)
@@ -178,10 +203,10 @@ async function gate(p, requests) {
   assert.equal(await p.$('#stories .story'), null)
   await p.click('#clear')
   assert.deepEqual(await selected(), [])
-  assert.deepEqual(await p.evaluate(async () => (await window.methods.get_gate_state({})).proposedQueue), [
-    'gate-01',
-    'gate-05',
-  ])
+  assert.deepEqual(
+    await p.evaluate(async () => (await window.methods.get_gate_state({})).proposedQueue),
+    ['gate-01', 'gate-05'],
+  )
   await p.setViewport(desktop)
   await p.click(chosen(2))
   hold = true
@@ -189,6 +214,7 @@ async function gate(p, requests) {
   await Promise.race([sent, sleep(1800)])
   try {
     assert.equal(posted().length, 3)
+    assert(await p.$eval('#show-stories', (e) => e.disabled))
     await press(p, '#clear')
   } finally {
     release()

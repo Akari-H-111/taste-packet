@@ -4,10 +4,10 @@ Use Node.js 22 or later. Run `npm start` from the repository root, or double-cli
 
 ## Review a selection
 
-1. Choose **Suggest two**. This local rule picks bookmarked previews. Dismiss the proposal to leave the selection intact.
+1. Choose **Suggest two**. This local rule picks bookmarked previews. If a filter hides a suggestion, choose **Show all suggested previews**. Dismiss the proposal to leave the selection intact.
 2. Select 03, then 01. Change filters. The selection keeps its order even if a selected card leaves the list.
 3. Open the two stories. Changing the selection invalidates the previous batch. An interrupted request leaves the selection available for retry.
-4. Select the artwork of a preview. In the inspector, open **Explore the 16 bytes** and choose byte 13 to inspect the interaction flags.
+4. Choose **Back to inbox**. Select the artwork of a preview. In the inspector, open **Explore the 16 bytes** and choose byte 13 to inspect the interaction flags.
 
 The artwork comes from a small set of patterns keyed by palette seeds. Text length and activity are packet fields. The five fictional stories are public fixtures. The shared sample image illustrates delivery. It does not encode the source video or audio.
 
