@@ -35,3 +35,22 @@ jobs:
           npm install --prefix /tmp/taste-smoke /tmp/xtaste-client-sdk-*.tgz
           cd /tmp/taste-smoke
           node --input-type=module -e "import('xtaste-client-sdk').then(({ PACKET_BYTES }) => { if (PACKET_BYTES !== 16) throw new Error('package smoke failed'); })"
+
+  check-model:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 22
+      - name: Install the pinned Lean toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install leanprover/lean4:v4.34.1
+          lean +leanprover/lean4:v4.34.1 --version
+          test -x "$HOME/.elan/toolchains/leanprover--lean4---v4.34.1/bin/lean"
+      - name: Compare implementation and model
+        run: node formal/compare.mjs

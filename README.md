@@ -7,18 +7,21 @@
 
 > *"The shape arrives first. The story follows."*
 
-## Taste Gate — WebMCP Challenge entry
+## Taste Gate · Local release candidate
 
-Taste Gate turns Project `.taste` packet-derived previews into an inspectable
-shared-page workflow: an agent may explain and propose a queue, but only the
-person selects cards and reveals full content.
+Open [Taste Gate](<Taste Gate/README.md>) to review social previews and choose the stories you want. Run the included app with Node.js 22 or later. The compiled packet decoder ships with the repository.
 
-**Judge path:** [live WebMCP demo](https://akari-h-111.github.io/taste-packet/Taste%20Gate/) ·
-[2:21 public demo video](https://www.youtube.com/watch?v=qomIBB4FiMo) ·
-[Devpost submission](https://devpost.com/software/taste-gate) ·
-[Taste Gate guide](<Taste Gate/README.md>)
+```sh
+npm start
+```
 
-**Verify:** `npm test && node --test 'Taste Gate/gate-core.test.js'`
+Open [the inbox](http://127.0.0.1:8911/Taste%20Gate/). Try **Suggest two**, select two stories in any order, then open them. Inspect bytes and change filters without fetching the stories. A proposal never selects or opens a story.
+
+![The inbox with two selected previews and the byte inspector](assets/gate-workspace.png)
+
+The local server delivers only the selected sample stories. A separate static edition uses public files. Read the [model and verification scope](formal/MODEL.md) and [release checks](ACCEPTANCE.md). For the earlier challenge entry, see the [hosted page](https://akari-h-111.github.io/taste-packet/Taste%20Gate/) and [presentation](https://www.youtube.com/watch?v=qomIBB4FiMo).
+
+## Packet SDK
 
 Project .taste is a zero-runtime-dependency TypeScript SDK that sends a fixed
 16-byte semantic preview before the full content of a social post arrives. A

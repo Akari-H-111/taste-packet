@@ -1,14 +1,17 @@
 {
   "name": "taste-packet",
-  "version": "1.1.1",
+  "version": "1.2.0-rc.1",
   "description": "A 16-byte semantic matrix protocol for instant social timeline previews.",
   "private": true,
   "scripts": {
     "setup": "npm ci --prefix xtaste-client-sdk",
     "dev": "npm run dev --prefix xtaste-client-sdk",
-    "test": "npm run build && node tests/e2e_integration_test.js",
+    "test": "npm run build && node tests/e2e_integration_test.js && npm run test:gate",
     "benchmark": "npm run build && node tests/simulate_twitter_api.js",
-    "build": "npm run build --prefix xtaste-client-sdk"
+    "build": "npm run build --prefix xtaste-client-sdk",
+    "start": "node server.mjs",
+    "test:gate": "node --test \"Taste Gate/gate-core.test.js\" \"Taste Gate/review.test.js\" tests/delivery.test.mjs",
+    "verify:formal": "node formal/compare.mjs"
   },
   "keywords": [
     "taste",
